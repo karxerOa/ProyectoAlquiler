@@ -34,3 +34,6 @@ build/
 
 # Local credentials (never commit)
 /config/local-secrets.properties
+
+# Base de datos H2 local de la rama anterior (ya no se usa)
+/.localdb/
