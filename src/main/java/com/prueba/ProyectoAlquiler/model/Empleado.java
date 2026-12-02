@@ -39,11 +39,6 @@ public class Empleado {
     @JsonIgnore
     @ToString.Exclude
     @OneToMany(mappedBy = "empleado")
-    private List<Produccion> producciones;
-
-    @JsonIgnore
-    @ToString.Exclude
-    @OneToMany(mappedBy = "empleado")
     private List<Mantenimiento> mantenimientos;
 
     @JsonIgnore

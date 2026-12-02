@@ -435,57 +435,6 @@ public class MapperConfig {
     }
 
     @Bean
-    public ModelMapper produccionMapper() {
-
-        ModelMapper mapper = new ModelMapper();
-        mapper.getConfiguration().setImplicitMappingEnabled(false);
-
-        mapper.createTypeMap(Produccion.class, ProduccionDto.class)
-            .addMapping(Produccion::getIdProduccion, ProduccionDto::setIdProduccion)
-            .addMapping(Produccion::getFechaProduccion, ProduccionDto::setFechaProduccion)
-            .addMapping(Produccion::getCantidad, ProduccionDto::setCantidad)
-            .addMapping(Produccion::getCostoProduccion, ProduccionDto::setCostoProduccion)
-            .addMapping(Produccion::getDescripcion, ProduccionDto::setDescripcion)
-            .setPostConverter(context -> {
-                Produccion source = context.getSource();
-                ProduccionDto destination = context.getDestination();
-                if (source.getPrenda() != null) {
-                    destination.setIdPrenda(
-                        source.getPrenda().getIdPrenda()
-                    );
-                }
-                if (source.getEmpleado() != null) {
-                    destination.setIdEmpleado(
-                        source.getEmpleado().getIdEmpleado()
-                    );
-                }
-                return destination;
-            });
-
-        mapper.createTypeMap(ProduccionDto.class, Produccion.class)
-            .addMapping(ProduccionDto::getIdProduccion, Produccion::setIdProduccion)
-            .addMapping(ProduccionDto::getFechaProduccion, Produccion::setFechaProduccion)
-            .addMapping(ProduccionDto::getCantidad, Produccion::setCantidad)
-            .addMapping(ProduccionDto::getCostoProduccion, Produccion::setCostoProduccion)
-            .addMapping(ProduccionDto::getDescripcion, Produccion::setDescripcion)
-            .addMappings(mapping -> {
-                mapping.using(
-                    reference(Prenda::new, Prenda::setIdPrenda)
-                ).map(
-                    ProduccionDto::getIdPrenda,
-                    Produccion::setPrenda
-                );
-                mapping.using(
-                    reference(Empleado::new, Empleado::setIdEmpleado)
-                ).map(
-                    ProduccionDto::getIdEmpleado,
-                    Produccion::setEmpleado
-                );
-            });
-
-        return mapper;
-    }
-    @Bean
     public ModelMapper rolMapper() {
 
         ModelMapper mapper = new ModelMapper();

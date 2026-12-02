@@ -51,9 +51,11 @@ Se conservaron las horas existentes; enviar fechaDevolucion y fecha_penalidad co
 
 DDL_AUTO=update crea un esquema nuevo, pero no sustituye las migraciones. Para comprobar la base migrada se usa validate, sin escrituras de prueba en ella. Las pruebas CRUD siguen usando la base temporal independiente. Los ceros de DNI perdidos cuando era entero no se pueden reconstruir automaticamente.
 
+Para una base existente, ejecutar `migracion-retirar-produccion.sql` después de respaldar los datos que se deseen conservar. El script elimina la tabla `produccion` y sus registros. Una base nueva ya se crea sin esa tabla.
+
 ## Postman
 
-Importar ProyectoAlquiler.postman_collection.json. Configurar baseUrl, username y password; ejecutar Login ADMIN. La colección captura token e IDs y contiene cuerpos de los 13 DTOs, con relaciones encadenadas. Ejecutar los módulos en su orden. La carpeta final elimina exclusivamente las filas cuyos IDs capturó la colección. Usar una base de pruebas para ejecutar la colección completa.
+Importar ProyectoAlquiler.postman_collection.json. Configurar baseUrl, username y password; ejecutar Login ADMIN. La colección captura token e IDs y contiene cuerpos de los 12 DTOs, con relaciones encadenadas. Ejecutar los módulos en su orden. La carpeta final elimina exclusivamente las filas cuyos IDs capturó la colección. Usar una base de pruebas para ejecutar la colección completa.
 
 Ejemplo: POST http://localhost:9494/v1/categorias, Authorization: Bearer <token>, Content-Type: application/json:
 
@@ -70,7 +72,7 @@ $env:DB_PASSWORD='<clave PostgreSQL>'
 ./mvnw.cmd clean compile test
 ```
 
-Comprueba BCrypt, login, registro público cerrado y rechazo de cuentas con roles antiguos, token malformado/expirado/firma incorrecta, usuario deshabilitado, 401/403/404/400, Swagger, preflight CORS y los 13 CRUD con IDs estables al actualizar y eliminación 204.
+Comprueba BCrypt, login, registro público cerrado y rechazo de cuentas con roles antiguos, token malformado/expirado/firma incorrecta, usuario deshabilitado, 401/403/404/400, Swagger, preflight CORS y los 12 CRUD con IDs estables al actualizar y eliminación 204.
 
 ## Archivos principales
 
