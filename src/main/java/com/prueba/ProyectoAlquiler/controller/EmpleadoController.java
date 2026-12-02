@@ -1,6 +1,10 @@
 package com.prueba.ProyectoAlquiler.controller;
 
 import com.prueba.ProyectoAlquiler.dto.EmpleadoDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.prueba.ProyectoAlquiler.model.Empleado;
 import com.prueba.ProyectoAlquiler.service.interfaz.IEmpleadoService;
 
@@ -13,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Empleados", description = "Fichas del personal y cuentas de empleado asociadas.")
 @RestController
 @RequestMapping("/v1/empleados")
 public class EmpleadoController {
@@ -26,22 +31,29 @@ public class EmpleadoController {
         this.modelMapper = modelMapper;
     }
 
+    @Operation(summary = "Listar empleados")
     @GetMapping // 200 -> ok
     public ResponseEntity<List<EmpleadoDto>> findAll() throws Exception{
         return ResponseEntity.ok(service.findAll().stream().map(entity -> modelMapper.map(entity, EmpleadoDto.class)).toList());
     }
 
+    @Operation(summary = "Consultar un empleado por ID")
     @GetMapping("/{id}") // 200 -> ok
     public ResponseEntity<EmpleadoDto> findById(@PathVariable Integer id) throws Exception{
         return ResponseEntity.ok(modelMapper.map(service.findById(id), EmpleadoDto.class));
     }
 
+    @Operation(summary = "Consultar mi ficha de empleado",
+            description = "Devuelve la ficha de empleado vinculada a la cuenta del JWT.")
     @GetMapping("/me")
     public ResponseEntity<EmpleadoDto> findCurrentEmployee(Authentication authentication) throws Exception {
         return ResponseEntity.ok(modelMapper.map(
                 service.findByUsuarioUsername(authentication.getName()), EmpleadoDto.class));
     }
 
+    @Operation(summary = "Registrar un empleado",
+            description = "Crea la ficha y su cuenta con rol EMPLEADO. Envía username y password junto con los datos de la ficha.")
+    @ApiResponse(responseCode = "201", description = "Registro creado", useReturnTypeSchema = true)
     @PostMapping // 201 --> Created
     public ResponseEntity<EmpleadoDto> save(@RequestBody EmpleadoDto empleado) throws Exception{
         empleado.setIdEmpleado(null);
@@ -52,6 +64,8 @@ public class EmpleadoController {
         return new ResponseEntity<>(modelMapper.map(obj, EmpleadoDto.class), HttpStatus.CREATED);
     }
 
+    @Operation(summary = "Actualizar un empleado",
+            description = "Envía los datos de la ficha. Si la cuenta ya existe, omite password para conservar la contraseña actual.")
     @PutMapping("/{id}") // 200 ok
     public ResponseEntity<EmpleadoDto> update(@PathVariable Integer id, @RequestBody EmpleadoDto empleado) throws Exception{
         empleado.setIdEmpleado(id);
@@ -63,6 +77,8 @@ public class EmpleadoController {
         return ResponseEntity.ok(modelMapper.map(obj, EmpleadoDto.class));
     }
 
+    @Operation(summary = "Eliminar un empleado")
+    @ApiResponse(responseCode = "204", description = "Registro eliminado", content = @Content)
     @DeleteMapping("/{id}") // 204 no content
     public ResponseEntity<Void> deleteById(@PathVariable Integer id) throws Exception{
         service.delete(id);

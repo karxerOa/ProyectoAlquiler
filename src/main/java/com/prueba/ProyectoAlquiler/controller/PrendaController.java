@@ -1,6 +1,10 @@
 package com.prueba.ProyectoAlquiler.controller;
 
 import com.prueba.ProyectoAlquiler.dto.PrendaDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.prueba.ProyectoAlquiler.model.Prenda;
 import com.prueba.ProyectoAlquiler.service.interfaz.IPrendaService;
 import org.springframework.http.HttpStatus;
@@ -25,6 +29,7 @@ import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.springframework.security.access.prepost.PreAuthorize;
 
+@Tag(name = "Prendas", description = "Catálogo de prendas. Solo ADMIN puede enviar una imagen al registrar o actualizar.")
 @RestController
 @RequestMapping("/v1/prendas")
 public class PrendaController {
@@ -37,16 +42,21 @@ public class PrendaController {
         this.modelMapper = modelMapper;
     }
 
+    @Operation(summary = "Listar prendas")
     @GetMapping
     public ResponseEntity<List<PrendaDto>> findAll() throws Exception {
         return ResponseEntity.ok(service.findAll().stream().map(entity -> modelMapper.map(entity, PrendaDto.class)).toList());
     }
 
+    @Operation(summary = "Consultar una prenda por ID")
     @GetMapping("/{id}")
     public ResponseEntity<PrendaDto> findById(@PathVariable Integer id) throws Exception {
         return ResponseEntity.ok(modelMapper.map(service.findById(id), PrendaDto.class));
     }
 
+    @Operation(summary = "Registrar una prenda",
+            description = "Si la cuenta tiene rol ADMIN, puede incluir imagen en el JSON como una URL de datos Base64 JPG o PNG. El límite es de 1 MiB y 16 megapíxeles.")
+    @ApiResponse(responseCode = "201", description = "Registro creado", useReturnTypeSchema = true)
     @PostMapping
     @PreAuthorize("#p0.imagen == null or hasRole('ADMIN')")
     public ResponseEntity<PrendaDto> save(@RequestBody PrendaDto prenda) throws Exception {
@@ -56,6 +66,8 @@ public class PrendaController {
         return new ResponseEntity<>(modelMapper.map(obj, PrendaDto.class), HttpStatus.CREATED);
     }
 
+    @Operation(summary = "Actualizar una prenda",
+            description = "Si la cuenta tiene rol EMPLEADO, omite imagen. Solo ADMIN puede enviar este campo.")
     @PutMapping("/{id}")
     @PreAuthorize("#p1.imagen == null or hasRole('ADMIN')")
     public ResponseEntity<PrendaDto> update(@PathVariable Integer id, @RequestBody PrendaDto prenda) throws Exception {
@@ -97,6 +109,8 @@ public class PrendaController {
         }
     }
 
+    @Operation(summary = "Eliminar una prenda")
+    @ApiResponse(responseCode = "204", description = "Registro eliminado", content = @Content)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Integer id) throws Exception {
         service.delete(id);

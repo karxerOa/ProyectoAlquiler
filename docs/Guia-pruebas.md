@@ -2,9 +2,13 @@
 
 Rama: `feature/fix-proyecto-completo`, creada desde develop e incorporando los cambios locales existentes. No se realizó commit ni push.
 
-## Ejecucion local desde el IDE
+## Configuración local con .env
 
-Se carga automaticamente `config/local-secrets.properties` desde el directorio del proyecto. Contiene JWT_SECRET y DB_PASSWORD y esta excluido de Git. Usar ProyectoSolucionesWeb como directorio de trabajo de la configuracion Run. No copiar este archivo al repositorio ni al JAR. En otra computadora, crear el archivo con sus propias claves o definir las variables de entorno descritas abajo. Las variables de entorno tienen prioridad.
+En la raíz de `ProyectoAlquiler`, copia `.env.example` a `.env` y edita los valores. Configura esa carpeta como **Working directory** en IntelliJ. Spring Boot lee `.env` al iniciar, con el formato `CLAVE=valor` de Java Properties. Escribe los valores sin comillas y escapa una barra invertida literal como `\\`. Reinicia el backend después de guardar.
+
+Las variables de entorno tienen prioridad. Para una misma clave, `.env` tiene prioridad sobre el archivo local anterior, `config/local-secrets.properties`. Ambos archivos con credenciales están excluidos de Git.
+
+`DB_PASSWORD` es la contraseña de PostgreSQL. Si necesitas crear el primer administrador de Lucy, configura `BOOTSTRAP_ADMIN_USERNAME` y `BOOTSTRAP_ADMIN_PASSWORD`. Después de comprobar que puedes entrar con esa cuenta, retira `BOOTSTRAP_ADMIN_PASSWORD` del archivo.
 
 ## Arranque
 
@@ -52,6 +56,15 @@ Se conservaron las horas existentes; enviar fechaDevolucion y fecha_penalidad co
 DDL_AUTO=update crea un esquema nuevo, pero no sustituye las migraciones. Para comprobar la base migrada se usa validate, sin escrituras de prueba en ella. Las pruebas CRUD siguen usando la base temporal independiente. Los ceros de DNI perdidos cuando era entero no se pueden reconstruir automaticamente.
 
 Para una base existente, ejecutar `migracion-retirar-produccion.sql` después de respaldar los datos que se deseen conservar. El script elimina la tabla `produccion` y sus registros. Una base nueva ya se crea sin esa tabla.
+
+## Swagger UI
+
+1. Con el backend iniciado, abre [Swagger UI](http://localhost:9494/swagger-ui/index.html).
+2. En **Autenticación**, abre `POST /login` y pulsa **Try it out**. Envía el `username` y la `password` de tu cuenta de administrador o empleado.
+3. Copia el valor de `access_token` de la respuesta y pégalo en **Authorize**. Swagger agrega el prefijo `Bearer` al enviar la solicitud.
+4. Prueba una consulta como `GET /v1/categorias`. Cada operación muestra los parámetros, el esquema de datos y los códigos de respuesta que le corresponden.
+
+La especificación [OpenAPI en JSON](http://localhost:9494/v3/api-docs) incluye los módulos agrupados por recurso. Usuarios y Roles requieren el rol ADMIN. El campo `imagen` de Prendas también está reservado a ese rol.
 
 ## Postman
 

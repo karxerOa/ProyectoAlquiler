@@ -33,4 +33,5 @@ build/
 .vscode/
 
 # Local credentials (never commit)
+/.env
 /config/local-secrets.properties

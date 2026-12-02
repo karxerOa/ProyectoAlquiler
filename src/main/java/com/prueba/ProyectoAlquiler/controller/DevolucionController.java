@@ -1,6 +1,10 @@
 package com.prueba.ProyectoAlquiler.controller;
 
 import com.prueba.ProyectoAlquiler.dto.DevolucionDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.prueba.ProyectoAlquiler.model.Devolucion;
 import com.prueba.ProyectoAlquiler.service.interfaz.IDevolucionService;
 import org.modelmapper.ModelMapper;
@@ -18,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+@Tag(name = "Devoluciones", description = "Registro de devoluciones y del estado de las prendas.")
 @RestController
 @RequestMapping("/v1/devoluciones")
 public class DevolucionController {
@@ -30,6 +35,7 @@ public class DevolucionController {
         this.modelMapper = modelMapper;
     }
 
+    @Operation(summary = "Listar devoluciones")
     @GetMapping
     public ResponseEntity<List<DevolucionDto>> findAll() throws Exception {
         return ResponseEntity.ok(service.findAll().stream()
@@ -37,11 +43,14 @@ public class DevolucionController {
             .toList());
     }
 
+    @Operation(summary = "Consultar una devolución por ID")
     @GetMapping("/{id}")
     public ResponseEntity<DevolucionDto> findById(@PathVariable Integer id) throws Exception {
         return ResponseEntity.ok(modelMapper.map(service.findById(id), DevolucionDto.class));
     }
 
+    @Operation(summary = "Registrar una devolución")
+    @ApiResponse(responseCode = "201", description = "Registro creado", useReturnTypeSchema = true)
     @PostMapping
     public ResponseEntity<DevolucionDto> save(@RequestBody DevolucionDto devolucion) throws Exception {
         devolucion.setIdDevolucion(null);
@@ -49,6 +58,7 @@ public class DevolucionController {
         return new ResponseEntity<>(modelMapper.map(service.save(entity), DevolucionDto.class), HttpStatus.CREATED);
     }
 
+    @Operation(summary = "Actualizar una devolución")
     @PutMapping("/{id}")
     public ResponseEntity<DevolucionDto> update(@PathVariable Integer id, @RequestBody DevolucionDto devolucion) throws Exception {
         devolucion.setIdDevolucion(id);
@@ -56,6 +66,8 @@ public class DevolucionController {
         return ResponseEntity.ok(modelMapper.map(service.update(id, entity), DevolucionDto.class));
     }
 
+    @Operation(summary = "Eliminar una devolución")
+    @ApiResponse(responseCode = "204", description = "Registro eliminado", content = @Content)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Integer id) throws Exception {
         service.delete(id);

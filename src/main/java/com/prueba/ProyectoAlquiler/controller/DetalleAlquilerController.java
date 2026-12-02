@@ -1,6 +1,10 @@
 package com.prueba.ProyectoAlquiler.controller;
 
 import com.prueba.ProyectoAlquiler.dto.DetalleAlquilerDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.prueba.ProyectoAlquiler.model.DetalleAlquiler;
 import com.prueba.ProyectoAlquiler.service.interfaz.IDetalleAlquilerService;
 import org.modelmapper.ModelMapper;
@@ -11,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Detalles de alquiler", description = "Prendas, cantidades e importes de cada alquiler.")
 @RestController
 @RequestMapping("/v1/detalles-alquiler")
 public class DetalleAlquilerController {
@@ -24,6 +29,7 @@ public class DetalleAlquilerController {
         this.modelMapper = modelMapper;
     }
 
+    @Operation(summary = "Listar detalles de alquiler")
     @GetMapping
     public ResponseEntity<List<DetalleAlquilerDto>> findAll() throws Exception {
         return ResponseEntity.ok(service.findAll().stream()
@@ -31,11 +37,14 @@ public class DetalleAlquilerController {
             .toList());
     }
 
+    @Operation(summary = "Consultar un detalle de alquiler por ID")
     @GetMapping("/{id}")
     public ResponseEntity<DetalleAlquilerDto> findById(@PathVariable Integer id) throws Exception {
         return ResponseEntity.ok(modelMapper.map(service.findById(id), DetalleAlquilerDto.class));
     }
 
+    @Operation(summary = "Registrar un detalle de alquiler")
+    @ApiResponse(responseCode = "201", description = "Registro creado", useReturnTypeSchema = true)
     @PostMapping
     public ResponseEntity<DetalleAlquilerDto> save(@RequestBody DetalleAlquilerDto detalleAlquiler)
         throws Exception {
@@ -47,6 +56,7 @@ public class DetalleAlquilerController {
         );
     }
 
+    @Operation(summary = "Actualizar un detalle de alquiler")
     @PutMapping("/{id}")
     public ResponseEntity<DetalleAlquilerDto> update(@PathVariable Integer id,
         @RequestBody DetalleAlquilerDto detalleAlquiler) throws Exception {
@@ -57,6 +67,8 @@ public class DetalleAlquilerController {
         );
     }
 
+    @Operation(summary = "Eliminar un detalle de alquiler")
+    @ApiResponse(responseCode = "204", description = "Registro eliminado", content = @Content)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Integer id) throws Exception {
         service.delete(id);

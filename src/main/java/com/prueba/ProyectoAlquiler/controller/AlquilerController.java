@@ -1,5 +1,9 @@
 package com.prueba.ProyectoAlquiler.controller;
 import com.prueba.ProyectoAlquiler.dto.AlquilerDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.prueba.ProyectoAlquiler.model.Alquiler;
 import com.prueba.ProyectoAlquiler.repository.IEmpleadoRepository;
 import com.prueba.ProyectoAlquiler.service.interfaz.IAlquilerService;
@@ -13,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Alquileres", description = "Registro y seguimiento de alquileres.")
 @RestController
 @RequestMapping("/v1/alquileres")
 public class AlquilerController {
@@ -28,16 +33,21 @@ public class AlquilerController {
         this.empleadoRepository = empleadoRepository;
     }
 
+    @Operation(summary = "Listar alquileres")
     @GetMapping
     public ResponseEntity<List<AlquilerDto>> findAll() throws Exception {
         return ResponseEntity.ok(service.findAll().stream()
             .map(entity -> modelMapper.map(entity, AlquilerDto.class))
             .toList());
     }
+    @Operation(summary = "Consultar un alquiler por ID")
     @GetMapping("/{id}")
     public ResponseEntity<AlquilerDto> findById(@PathVariable Integer id) throws Exception {
         return ResponseEntity.ok(modelMapper.map(service.findById(id), AlquilerDto.class));
     }
+    @Operation(summary = "Registrar un alquiler",
+            description = "Si la cuenta tiene una ficha de empleado vinculada, se usa ese empleado como responsable. Si un administrador no tiene una ficha vinculada, debe indicar empleadoId.")
+    @ApiResponse(responseCode = "201", description = "Registro creado", useReturnTypeSchema = true)
     @PostMapping
     public ResponseEntity<AlquilerDto> save(@RequestBody AlquilerDto alquiler,
                                             Authentication authentication) throws Exception {
@@ -55,6 +65,7 @@ public class AlquilerController {
         Alquiler obj = service.save(entity);
         return new ResponseEntity<>(modelMapper.map(obj, AlquilerDto.class), HttpStatus.CREATED);
     }
+    @Operation(summary = "Actualizar un alquiler")
     @PutMapping("/{id}")
     public ResponseEntity<AlquilerDto> update(@PathVariable Integer id, @RequestBody AlquilerDto alquiler) throws Exception {
         alquiler.setIdAlquiler(id);
@@ -62,6 +73,8 @@ public class AlquilerController {
         Alquiler obj = service.update(id, entity);
         return ResponseEntity.ok(modelMapper.map(obj, AlquilerDto.class));
     }
+    @Operation(summary = "Eliminar un alquiler")
+    @ApiResponse(responseCode = "204", description = "Registro eliminado", content = @Content)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Integer id) throws Exception {
         service.delete(id);
